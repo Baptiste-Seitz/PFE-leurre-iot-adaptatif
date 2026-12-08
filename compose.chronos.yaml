@@ -1,0 +1,6 @@
+services:
+  clone-plant:
+    image: pfe-leurre-chronos:local
+    build: { context: ., target: chronos }
+    environment:
+      LAB_CHRONOS_DIR: /opt/chronos

@@ -1,0 +1,17 @@
+**
+!lab/
+!lab/**
+!dashboard/
+!dashboard/**
+!experiments/
+!experiments/**
+!requirements*.txt
+!.streamlit/
+!.streamlit/config.toml
+**/__pycache__/
+**/*.pyc
+**/.env
+**/.env.*
+**/*.sqlite*
+**/*.pem
+**/*.key

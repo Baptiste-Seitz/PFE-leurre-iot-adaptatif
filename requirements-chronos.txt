@@ -1,0 +1,6 @@
+# Optional image only. The Dockerfile installs the CPU-only torch wheel first.
+chronos-forecasting==2.3.2
+transformers==4.57.1
+accelerate==1.12.0
+numpy==1.26.4
+pandas==2.2.3

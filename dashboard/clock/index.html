@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Horloge de lecture</title></head>
+<body style="margin:0">
+<script>
+// Protocole des composants Streamlit v1. Aucun chargement ou appel distant.
+const host = document.referrer ? new URL(document.referrer).origin : location.origin;
+const send = (type, fields) => parent.postMessage({isStreamlitMessage: true, type, ...fields}, host);
+let timer;
+addEventListener("message", event => {
+  if (event.source !== parent || event.origin !== host || event.data.type !== "streamlit:render") return;
+  clearInterval(timer);
+  send("streamlit:setFrameHeight", {height: 0});
+  timer = setInterval(() => {
+    if (!document.hidden) send("streamlit:setComponentValue", {value: Date.now(), dataType: "json"});
+  }, Math.max(1000, Math.min(10000, Number(event.data.args.interval_ms) || 2000)));
+});
+addEventListener("pagehide", () => clearInterval(timer));
+send("streamlit:componentReady", {apiVersion: 1});
+</script>
+</body>
+</html>

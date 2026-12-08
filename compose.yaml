@@ -1,0 +1,136 @@
+name: pfe-leurre
+
+x-core: &core
+  image: pfe-leurre-core:local
+  pull_policy: never
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  init: true
+
+x-broker: &broker
+  image: eclipse-mosquitto:2.0.22
+  user: "1883:1883"
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  volumes: [./config:/mosquitto/lab:ro]
+
+x-hmi: &hmi
+  profiles: [hmi]
+  image: nodered/node-red:4.1.2
+  command: [--settings, /opt/lab/settings.js]
+  healthcheck:
+    test: [CMD, node, -e, "require('http').get('http://127.0.0.1:1880/', r => { r.resume(); process.exitCode = r.statusCode === 200 ? 0 : 1; }).on('error', () => process.exit(1))"]
+    interval: 10s
+    timeout: 4s
+    retries: 6
+  read_only: true
+  tmpfs: [/tmp, "/data:uid=1000,gid=1000"]
+  volumes: [./hmi:/opt/lab:ro]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+services:
+  real-broker:
+    <<: *broker
+    networks: [reference]
+    command: [mosquitto, -c, /mosquitto/lab/real.conf]
+  clone-broker:
+    <<: *broker
+    networks: [decoy]
+    command: [mosquitto, -c, /mosquitto/lab/clone.conf]
+  real-plant:
+    <<: *core
+    networks: [reference]
+    depends_on: [real-broker]
+    environment: { BROKER_HOST: real-broker }
+    command: [python, -m, lab.backends, real]
+  clone-plant:
+    <<: *core
+    networks: [decoy]
+    depends_on: [clone-broker]
+    environment: { BROKER_HOST: clone-broker }
+    command: [python, -m, lab.backends, clone]
+  gateway:
+    <<: *core
+    build: { context: ., target: "${LAB_TARGET:-core-ml}" }
+    networks: [edge, reference, decoy]
+    ports: ["127.0.0.1:1883:1883"]
+    depends_on: [real-broker, clone-broker]
+    environment:
+      LAB_DB: /data/lab.sqlite3
+      LAB_MODEL: "${LAB_MODEL_PATH-/opt/model/brain.ubj}"
+    volumes: [journal:/data]
+    command: [python, -m, lab.gateway]
+    healthcheck:
+      test: [CMD, python, -m, lab.gateway, --health]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 15s
+  dashboard:
+    image: pfe-leurre-ui:local
+    build: { context: ., target: ui }
+    networks: [edge]
+    ports: ["127.0.0.1:8501:8501"]
+    environment: { LAB_DB: /data/lab.sqlite3 }
+    volumes: [journal:/data:ro]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health', timeout=2)"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+  demo:
+    <<: *core
+    network_mode: service:gateway
+    depends_on:
+      gateway: { condition: service_healthy }
+      dashboard: { condition: service_healthy }
+    command: [python, -m, lab.demo]
+  real-hmi:
+    <<: *hmi
+    networks: [reference]
+    environment: { BROKER_HOST: real-broker, FLOWS: /opt/lab/flows.json }
+    depends_on: [real-broker]
+  clone-hmi:
+    <<: *hmi
+    networks: [decoy]
+    environment: { BROKER_HOST: clone-broker, FLOWS: /opt/lab/flows.json }
+    depends_on: [clone-broker]
+  hmi-viewer:
+    profiles: [hmi]
+    image: nginxinc/nginx-unprivileged:1.28-alpine
+    networks: [edge, reference, decoy]
+    depends_on:
+      real-hmi: { condition: service_healthy }
+      clone-hmi: { condition: service_healthy }
+    ports: ["127.0.0.1:1880:8080"]
+    read_only: true
+    tmpfs: [/tmp]
+    volumes: [./hmi/viewer.conf:/etc/nginx/conf.d/default.conf:ro]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+  narration:
+    <<: *core
+    profiles: [narration]
+    networks: [edge]
+    volumes: [journal:/data:ro]
+    environment:
+      LAB_DB: /data/lab.sqlite3
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-2.5-flash}"
+    entrypoint: [python, -m, lab.narration]
+
+networks:
+  reference: { internal: true }
+  decoy: { internal: true }
+  edge: {}
+volumes:
+  journal: {}

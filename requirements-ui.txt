@@ -1,0 +1,6 @@
+# Console locale, Python 3.12 / CPU. Le rapport terminal n'utilise aucun de ces paquets.
+streamlit==1.29.0
+plotly==5.18.0
+numpy==1.26.2
+pandas==2.1.4
+pyarrow==22.0.0

@@ -1,0 +1,6 @@
+topic write factory/machinery/boiler1/telemetry
+topic write internal/clone/ready
+topic read factory/machinery/boiler1/control
+topic read internal/clone/snapshot
+topic read internal/clone/fork
+topic read internal/clone/reset
