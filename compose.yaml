@@ -71,6 +71,22 @@ services:
       timeout: 4s
       retries: 12
       start_period: 15s
+  workshop:
+    image: pfe-leurre-workshop:local
+    build: { context: ., target: desk }
+    networks: [edge]
+    ports: ["127.0.0.1:8502:8502"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      gateway: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8502/healthz', timeout=2)"]
+      interval: 8s
+      timeout: 4s
+      retries: 6
   dashboard:
     image: pfe-leurre-ui:local
     build: { context: ., target: ui }

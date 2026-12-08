@@ -3,6 +3,8 @@
 !lab/**
 !dashboard/
 !dashboard/**
+!workshop/
+!workshop/**
 !experiments/
 !experiments/**
 !requirements*.txt

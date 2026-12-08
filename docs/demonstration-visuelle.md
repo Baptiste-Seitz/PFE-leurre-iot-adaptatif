@@ -35,7 +35,7 @@ ne demande ni Streamlit, ni Plotly, ni environnement graphique.
 
 | Question au jury | Où regarder | Ce qu’on peut conclure |
 | --- | --- | --- |
-| D’où viennent les données ? | Bandeau **Origine du journal**, identifiant et début UTC. | `Direct MQTT local` et `Rejeu hors réseau` décrivent l’origine enregistrée. **Veille automatique** est un mode de lecture, pas une preuve de trafic actuel. « Fin non consignée » n’est pas un signal de vie. |
+| D’où viennent les données ? | Bandeau **Origine du journal**, identifiant et début UTC. | `Visite libre du pupitre`, `Direct MQTT local` et `Rejeu hors réseau` décrivent l’origine enregistrée. **Suivre la dernière séance** est un mode de lecture, pas une preuve de trafic actuel. « Fin non consignée » n’est pas un signal de vie. |
 | Les deux procédés se comportent-ils de même ? | **01 · Comparaison du procédé**. Turquoise continu à points ronds : référence. Ambre en tirets à losanges : clone. | Deux pistes, température en **°C** puis pression en **bar**, sur le même axe temporel en **secondes**. Le bandeau d’instruments donne le dernier relevé de chaque zone avec sa propre heure, l’état et la vanne. Une mesure manquante n’est pas un zéro. |
 | Quand la route a-t-elle changé ? | **Session au premier plan**, repère **Bascule** sur les courbes et ligne **B** de la section 02. | Le repère vient de `switched = 1`. La route, le numéro d’événement et le motif sont ceux de cette ligne du journal. La session choisie ne filtre pas les mesures globales des procédés. |
 | Quel effet a réellement été consigné ? | Repère **Effet**, ligne **E**, puis chronologie lue de haut en bas. | Une remise de marqueur n’est pas une correspondance de marqueur ; un refus n’est pas une commande côté clone. Un rapprochement entre événement et courbe n’établit pas une causalité physique. |
@@ -48,7 +48,7 @@ c’est l’exécution la plus récente. Par défaut, le focus choisit la sessio
 événement avec bascule ou effet ; à défaut, celle de la dernière action. On peut
 épingler une autre session présente dans la fenêtre.
 
-Pour revenir sur une séquence, passer à **Historique / rejeu**. L’horloge
+Pour revenir sur une séquence, passer à **Revoir une séance**. L’horloge
 d’actualisation s’arrête. Sélectionner une des 40 dernières exécutions ou saisir
 l’identifiant exact d’une archive plus ancienne. Le curseur borne **ensemble** les
 événements, les courbes et l’export (`ts <= borne`). Les repères hors de la plage

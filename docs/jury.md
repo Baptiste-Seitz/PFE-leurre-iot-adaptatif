@@ -6,6 +6,10 @@ derrière le même abonnement. Regardez quelle courbe répond à sa commande. »
 
 ## En trois minutes
 
+Pour une démonstration participative, utiliser plutôt les **deux écrans**
+et le [protocole de visite libre](essai-visiteur.md). La séquence ci-dessous
+est la démonstration scriptée reproductible, également disponible en vidéo.
+
 1. **Une minute pour poser le problème.** Ouvrir la salle de conduite sur
    `http://127.0.0.1:8501`, en veille automatique. Lancer
    `docker compose exec -T gateway python -m lab.demo`. L'historien lit
@@ -21,7 +25,7 @@ derrière le même abonnement. Regardez quelle courbe répond à sa commande. »
    modèle gagne en détection précoce, mais il se trompe aussi sur des usages
    normaux. C'est pour cela que la sécurité du procédé ne dépend pas de son score. »
 
-Pour reprendre un moment précis, passer en **Historique / rejeu**, sélectionner
+Pour reprendre un moment précis, passer en **Revoir une séance**, sélectionner
 la séance et déplacer le curseur. Si le réseau MQTT est indisponible, le
 rejeu Python utilise le même moteur et porte explicitement l'étiquette `replay`.
 

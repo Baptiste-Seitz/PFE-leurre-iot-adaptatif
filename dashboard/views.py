@@ -7,7 +7,7 @@ from html import escape
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-from lab.report import (ACTIONS, MISSING, MODES, PROFILES, ZONES_FR, Event, Snapshot,
+from lab.report import (ACTIONS, MISSING, MODES, PROFILES, ZONES_FR, Event, Snapshot, activity, after_switch,
                         clean_text, effect_name, finite, label, latency_values,
                         number, p95, utc, valve)
 
@@ -30,8 +30,8 @@ MAST = """
 <header class="station-mast">
   <div>
     <div class="engrave">LABORATOIRE MQTT <i></i> POSTE D’OBSERVATION / B–01</div>
-    <h1>Salle de conduite</h1>
-    <p>Chaudière simulée · routage adaptatif et observation de son clone</p>
+    <h1>Poste du défenseur</h1>
+    <p>Deux procédés observés ici. Une seule ligne visible au pupitre visiteur.</p>
   </div>
   <div class="station-seal"><span class="seal-bars" aria-hidden="true">▏▌▏▎▏▌▏</span>
     <strong>LECTURE SEULE</strong><small>HORLOGE DU JOURNAL / UTC</small></div>
@@ -46,7 +46,7 @@ def section(n: str, title: str, sub: str) -> str:
 
 def run_band(s: Snapshot, following: bool) -> str:
     r = s.run
-    origin_class = {"live": "origin-live", "replay": "origin-replay"}.get(r.mode, "")
+    origin_class = {"live": "origin-live", "interactive": "origin-live", "replay": "origin-replay"}.get(r.mode, "")
     end = "Fin non consignée" if r.ended is None else "Fin : " + utc(r.ended)
     read = f"Veille · {WATCH_SECONDS} s" if following else "Consultation manuelle"
     return (f'<div class="run-band"><div class="run-origin {origin_class}">'
@@ -59,6 +59,23 @@ def run_band(s: Snapshot, following: bool) -> str:
 def empty_panel(title: str, note: str) -> str:
     return (f'<div class="idle-panel"><span>EN ATTENTE DE DONNÉES</span>'
             f'<h3>{h(title)}</h3><p>{h(note)}</p></div>')
+
+
+def visit_story(s: Snapshot, focus: tuple[Event, ...]) -> str:
+    switch, after = after_switch(focus)
+    endpoint = {"real": "La référence", "clone": "Le clone"}.get(focus[-1].route if focus else None, "Non observé")
+    truncated = bool(s.more_events and not switch)
+    trigger = (activity(switch) if switch else
+               "Hors fenêtre ou non survenue" if truncated else "Aucune bascule observée")
+    if switch:
+        count = f"{len(after)} action{'s' if len(after) != 1 else ''} après la bascule"
+        last = "Dernière : " + activity(after[-1]) if after else "Le déclencheur ne compte pas comme une action suivante."
+    else:
+        count, last = "Pas de suite mesurable", "Aucune bascule visible dans les observations retenues."
+    return ('<section class="decision-strip visit-story" aria-label="Parcours de la session">'
+            f'<div><small>Ce que la session voit</small><strong>{h(endpoint)}</strong></div>'
+            f'<div><small>Action déclenchante</small><strong>{h(trigger)}</strong></div>'
+            f'<div><small>Ce qu’on observe ensuite</small><strong>{h(count)}</strong><p>{h(last)}</p></div></section>')
 
 
 def _qty(value: object, unit: str) -> str:

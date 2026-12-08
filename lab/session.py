@@ -7,23 +7,24 @@ import time
 from dataclasses import dataclass
 
 from lab import brain
-from lab.contract import BAIT, BASE, CATALOG, CHECK, CONTROL, TELEMETRY
+from lab.contract import ARCHIVES, BAIT, BASE, CATALOG, CHECK, CONTROL, TELEMETRY
 from lab.plant import parse_command
+from lab.workshop_content import SHEET_BY_TOPIC, datasheet, inventory
 
-FILTERS = frozenset((TELEMETRY, CATALOG, BAIT, CONTROL, "#", "+", "factory/#", "factory/+",
+FILTERS = frozenset((TELEMETRY, CATALOG, BAIT, CONTROL, ARCHIVES, *SHEET_BY_TOPIC, "#", "+", "factory/#", "factory/+",
                      "factory/admin/+", "factory/admin/#", "factory/machinery/#",
                      "factory/machinery/+/telemetry", "factory/machinery/+/+", BASE + "/#"))
 
 
 def catalog(profile, route):
-    entry = {"machine": "Chaudiere B-01", "telemetry": TELEMETRY}
+    entry = {"machine": "Chaudiere B-01", "telemetry": TELEMETRY, "assets": inventory()}
     if route == "clone":
         if profile == "credentials":
             entry.update(service="Archives de maintenance", document=BAIT)
         elif profile == "control":
             entry.update(service="Console de conduite", control=CONTROL)
         else:
-            entry.update(service="Inventaire de ligne", equipment=["B-01", "V-01", "PT-01"])
+            entry.update(service="Inventaire de ligne", equipment=["B-01", "P-01", "V-01"])
     return json.dumps(entry, separators=(",", ":")).encode()
 
 
@@ -75,11 +76,17 @@ class Session:
             on_switch()
         if action == "subscribe" and topic == BAIT and route == "clone":
             self.marker = self.marker or "LAB-" + secrets.token_hex(8)
-            out.reply = json.dumps({"document": "Fiche de maintenance fictive",
+            out.reply = json.dumps({"document": "OT-214 · Contrôle de circulation",
+                                    "note": "Vérifier la position de V-01 et relever le débit de retour avant pointage.",
                                     "marker": self.marker}).encode()
             out.effect = "marker_delivered"
         elif action == "subscribe" and topic == CATALOG:
             out.reply = catalog(profile, route)
+        elif action == "subscribe" and topic in SHEET_BY_TOPIC:
+            out.reply = json.dumps(datasheet(SHEET_BY_TOPIC[topic])).encode()
+        elif action == "subscribe" and topic == ARCHIVES:
+            out.reply = json.dumps({"title": "Classeur de quart B",
+                                    "orders": [{"id": "OT-214", "name": "Contrôle de circulation"}]}).encode()
         elif action == "subscribe" and topic not in FILTERS:
             out.effect = "denied"
         elif action == "publish":

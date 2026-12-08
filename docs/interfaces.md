@@ -28,7 +28,8 @@ samples(id INTEGER PRIMARY KEY, run_id TEXT, ts REAL, zone TEXT,
         temperature REAL, pressure REAL, valve_open INTEGER, status TEXT)
 ```
 
-`mode` vaut `live` (vrais échanges MQTT locaux) ou `replay` (hors réseau).
+`mode` vaut `interactive` (pupitre à parcours libre), `live` (autres échanges
+MQTT locaux, dont la démonstration scriptée) ou `replay` (hors réseau).
 `zone` vaut `real` ou `clone`. `ended` reste NULL pendant une démonstration.
 `switched` ne vaut 1 que lors de la transition d'une session.
 `effect` vaut notamment `marker_delivered`, `marker_matched`, `clone_command`,

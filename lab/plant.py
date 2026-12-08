@@ -20,6 +20,9 @@ class Sample:
             "device_id": "PLC_BOILER_01_SEC_B",
             "metrics": {"temperature_c": round(self.temperature, 2),
                         "pressure_bar": round(self.pressure, 2),
+                        "pump_running": self.status == "RUNNING",
+                        "flow_l_min": (round(6 * math.sqrt(max(0, self.pressure)), 1)
+                                       if self.status == "RUNNING" and self.valve_open else 0.0),
                         "valve_open": self.valve_open, "system_status": self.status},
         }, separators=(",", ":"), allow_nan=False).encode()
 

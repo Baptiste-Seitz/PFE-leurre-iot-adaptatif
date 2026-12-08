@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Atelier thermique · Poste B</title>
+  <link rel="stylesheet" href="/desk.css"><script src="/desk.js" defer></script>
+</head>
+<body>
+<header class="mast"><span class="mark" aria-hidden="true">B</span><span>RÉGIE THERMIQUE <b>/</b> ATELIER 02</span>
+  <span class="link-state" id="link" role="status">Poste fermé</span></header>
+<main>
+  <div class="headline"><div><p class="folio">CAHIER DE CONDUITE <span>—</span> LIGNE B</p>
+    <h1>Atelier thermique<span>.</span></h1>
+    <p>Production et distribution d’eau chaude en circuit fermé.</p></div>
+    <button type="button" class="primary" id="enter">Prendre le poste</button>
+    <button type="button" id="leave" hidden>Quitter le poste</button>
+  </div>
+  <p id="notice" role="status">Exercice local : vos choix sur le pupitre sont journalisés sans nom. Ouvrez le poste pour recevoir les mesures.</p>
+  <section class="board" aria-label="Schéma et instruments de ligne">
+    <div class="drawing"><div class="plate"><span>PLAN DE CIRCULATION</span><b>B / 01</b></div>
+      <svg viewBox="0 0 500 188" role="img" aria-label="La chaudière B-01, la pompe P-01 et la vanne V-01 forment une boucle">
+        <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse">
+          <path d="M0 6L6 0" stroke="currentColor" opacity=".22"/></pattern></defs>
+        <g fill="none" stroke="currentColor" stroke-width="3"><path d="M92 80V43H424V144H92V115"/>
+          <path id="circulation" d="M103 43H414V144H95"/>
+          <rect x="50" y="69" width="85" height="59" rx="17" fill="url(#hatch)"/>
+          <path d="M67 108q8-22 16 0t16 0t16 0"/><circle cx="227" cy="43" r="21" fill="#f7f3e7"/>
+          <path d="M217 32l23 11-23 11z" fill="#2c7158"/><path d="M337 33l28 20V33l-28 20z" fill="#f7f3e7"/>
+          <path d="M345 21h12m-6 0v20"/><path d="M260 139l-9 5 9 5"/></g>
+        <g fill="currentColor" font-size="14" font-family="monospace"><text x="70" y="167">B-01</text>
+          <text x="210" y="83">P-01</text><text x="334" y="83">V-01</text></g>
+      </svg>
+      <div class="strip"><span>Pompe <strong id="pump">—</strong></span><span>Vanne <strong id="valve">—</strong></span></div>
+    </div>
+    <div class="meters"><div class="plate"><span>INSTRUMENTS</span><b id="stamp-time">—</b></div>
+      <dl><div><dt>Température</dt><dd><b id="temp">—</b> <small>°C</small></dd></div>
+        <div><dt>Pression</dt><dd><b id="press">—</b> <small>bar</small></dd></div>
+        <div><dt>Débit de ligne</dt><dd><b id="flow">—</b> <small>L/min</small></dd></div></dl>
+    </div>
+  </section>
+  <div class="workarea"><nav aria-label="Rubriques du poste"><p class="folio">REGISTRE DU QUART</p>
+    <button data-view="overview" aria-current="page" disabled><i>01</i> Synoptique</button>
+    <button data-view="inventory" disabled><i>02</i> Équipements</button>
+    <button data-view="archives" disabled><i>03</i> Maintenance</button>
+    <button data-view="console" disabled><i>04</i> Conduite</button></nav>
+    <section class="sheet" aria-label="Rubrique sélectionnée"><p class="folio" id="rubric">B / 01</p>
+      <h2 id="title">Synoptique</h2><div id="body"><p>Les instruments afficheront le dernier relevé reçu.</p></div></section>
+  </div>
+  <footer>POSTE B <span>·</span> ATELIER PÉDAGOGIQUE <span>·</span> HORAIRES UTC</footer>
+</main>
+</body></html>

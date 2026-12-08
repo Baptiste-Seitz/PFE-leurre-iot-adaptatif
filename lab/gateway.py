@@ -13,7 +13,7 @@ from paho.mqtt.client import topic_matches_sub
 
 from lab.backends import BackendFeeds
 from lab.brain import prepare_model
-from lab.contract import CATALOG, CHECK, CONTROL, TELEMETRY
+from lab.contract import CATALOG, CHECK, CONTROL, DESK_PREFIX, TELEMETRY
 from lab.mqtt_wire import Fields, ProtocolError, connect_fields, packet, read_packet, subscriptions, text
 from lab.session import FILTERS, Session, catalog
 from lab.store import Store, db_path
@@ -44,13 +44,14 @@ class Gateway:
         self.store = store
         self.run = None
         self.in_demo = False
+        self.at_desk = False
         self.starting = False
         self.peers = set()
         self.handshakes = 0
         self.feeds = BackendFeeds(asyncio.get_running_loop(), self.sample)
 
-    def begin(self):
-        self.run = self.store.begin("live")
+    def begin(self, mode="live"):
+        self.run = self.store.begin(mode)
         for zone, (_, sample) in self.feeds.latest.items():
             self.store.sample(self.run, zone, sample)
         return self.run
@@ -132,7 +133,11 @@ class Gateway:
                 label, keepalive = connect_fields(body)
             finally:
                 self.handshakes -= 1
-            if self.starting or not self.feeds.available():
+            desk = label.startswith(DESK_PREFIX)
+            # One shared mutable clone: never mix a desk visit with another exercise.
+            # The label only groups observations; it cannot grant broker permissions.
+            if (self.starting or self.at_desk or (desk and (self.in_demo or self.peers))
+                    or not self.feeds.available()):
                 writer.write(packet(0x20, b"\x00\x03"))
                 await writer.drain()
                 return
@@ -140,7 +145,8 @@ class Gateway:
                 self.starting = True
                 try:
                     await asyncio.wait_for(self.feeds.reset_clone(os.urandom(16)), 3)
-                    self.begin()
+                    self.begin("interactive" if desk else "live")
+                    self.at_desk = desk
                 finally:
                     self.starting = False
             peer = Peer(writer, label)
@@ -163,6 +169,7 @@ class Gateway:
                 if not self.peers and not self.in_demo:
                     self.store.end(self.run)
                     self.run = None
+                    self.at_desk = False
                     self.feeds.mirroring = True
             writer.close()
             try:

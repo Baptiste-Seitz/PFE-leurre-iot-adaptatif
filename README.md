@@ -17,14 +17,21 @@ Depuis la racine du dépôt :
 docker compose up -d --build
 ```
 
-1. Ouvrir **[la salle de conduite](http://127.0.0.1:8501)**. La première scène
-   démarre automatiquement quand les deux flux MQTT et l'écran sont prêts.
-2. Pour la jouer devant le jury, laisser le tableau en veille automatique et
-   lancer `docker compose exec -T gateway python -m lab.demo`.
-3. Observer la raison de la bascule, la correspondance du marqueur, puis
-   les courbes. Le terminal vérifie la continuité de la connexion et les
-   états reçus par les **deux clients**, pas uniquement des lignes de log.
-4. Passer en historique pour revoir la séance ou télécharger son rapport.
+| Qui regarde ? | Écran local | Ce qu'on peut y faire |
+|---|---|---|
+| **Visiteur** | [Prendre le poste de l'atelier](http://127.0.0.1:8502) | Explorer librement le synoptique, les fiches, la maintenance ou la conduite. Une seule ligne visible ; aucun choix entre « réel » et « clone ». |
+| **Défenseur** | [Observer la séance](http://127.0.0.1:8501) | Voir la source servie, la première bascule et les actions **qui la suivent**, comparer les courbes, consulter les indices ou exporter le rapport. |
+
+Pour un essai humain, ouvrir les deux écrans séparément et ne montrer que le
+premier au participant. Une visite de simple consultation peut se terminer
+**sans aucune bascule**. Cliquer sur **Quitter le poste** libère l'atelier.
+Voir le [protocole d'essai et ses limites](docs/essai-visiteur.md).
+
+La première scène **scriptée** démarre automatiquement après l'installation et
+se termine en une vingtaine de secondes. Attendre qu'elle ait libéré le poste
+avant une visite libre. Pour la rejouer sans visiteur connecté :
+`docker compose exec -T gateway python -m lab.demo`. **Revoir une séance**
+permet de revenir à l'un ou l'autre mode sans produire de trafic MQTT.
 
 `docker compose logs demo` montre les mesures de la première scène. Le
 conteneur `demo` se termine normalement avec le code 0. `docker compose stop`

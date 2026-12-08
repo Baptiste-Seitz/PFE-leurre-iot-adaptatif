@@ -1,0 +1,47 @@
+:root{--paper:#f7f3e7;--ink:#21362e;--edge:#b3b9a6;--mint:#2c7158;--rust:#a14623;--mono:"Cascadia Code",Consolas,"DejaVu Sans Mono",monospace;--display:Georgia,"Book Antiqua",serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:repeating-linear-gradient(95deg,#f2efdf 0 1px,var(--paper) 1px 7px);font:1rem/1.45 "Trebuchet MS",Candara,sans-serif}
+button{cursor:pointer;font:inherit;color:var(--ink);border:1px solid var(--ink);background:var(--paper);padding:.65rem .95rem}
+button:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
+button:disabled{cursor:default;opacity:.52}
+button:not(:disabled):hover{box-shadow:inset 0 -3px 0 var(--rust)}
+.primary{color:#fff;background:var(--ink)}
+.mast{display:flex;align-items:center;gap:1rem;padding:.6rem max(4vw,1rem);background:var(--ink);color:var(--paper);font:.82rem var(--mono);letter-spacing:.08em}
+.mark{padding:.15rem .5rem;border:1px solid #8ba08d;font:700 1.4rem var(--display)}
+.mast b,.headline h1 span,.folio span{color:#c97846}
+.link-state{margin-left:auto;letter-spacing:normal}
+.link-state::before{content:"";display:inline-block;width:.54rem;height:.54rem;margin-right:.5rem;background:#cda97c;border-radius:50%}
+.online .link-state::before{background:#97d7a2}
+main{max-width:69rem;margin:auto;padding:1.5rem clamp(1rem,4vw,3.5rem) 2rem}
+.headline{display:flex;align-items:center;justify-content:space-between;gap:1.3rem}
+.headline h1{font:normal clamp(2.5rem,6vw,4.6rem)/1 var(--display);letter-spacing:-.055em;margin:.35rem 0}
+.headline p{margin:.5rem 0}
+.folio,.plate,footer{font:600 .77rem/1.45 var(--mono);letter-spacing:.07em}
+#notice{min-height:1.5em;margin:1rem 0;color:#48574a}
+.board{display:grid;grid-template-columns:1.2fr 1fr;border:1px solid var(--ink);background:var(--paper)}
+.drawing,.meters{padding:1rem 1.25rem}
+.drawing{background-image:radial-gradient(#ccd0bb .75px,transparent .75px);background-size:8px 8px}
+.plate,.strip,.meters dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:.7rem}
+.plate{border-bottom:1px solid var(--edge);padding-bottom:.6rem}
+.drawing svg{display:block;width:100%;height:auto;max-height:12rem}
+#circulation{display:none;stroke:#439477;stroke-dasharray:7 9}
+.moving #circulation{display:inline;animation:flow 2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-32}}
+@media(prefers-reduced-motion:reduce){.moving #circulation{animation:none}}
+.strip{justify-content:space-around;border-top:1px solid var(--edge);padding-top:.55rem;font-size:.93rem}
+.meters{background:var(--ink);color:#f9f3dd}
+.meters .plate{border-color:#5c7260}
+.meters dl{margin:0}.meters dl>div{padding:.55rem 0;border-bottom:1px solid #516557}
+.meters dd{margin:0;white-space:nowrap;font:normal 1rem var(--display)}
+.meters dd b{font:normal clamp(1.75rem,3vw,2.35rem)/1.05 var(--display);font-variant-numeric:tabular-nums}
+.workarea{display:grid;grid-template-columns:minmax(10rem,1fr) 2.8fr;padding:1.25rem 0;gap:1.5rem}
+nav button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--edge);background:transparent}
+nav i{font:normal .7rem var(--mono);color:var(--mint);margin-right:.5rem}
+nav [aria-current=page]{background:#e3e8d7;border-left:3px solid var(--mint)}
+.sheet{border-left:1px solid var(--edge);padding:0 1.25rem;min-width:0}.sheet .folio{color:var(--rust)}
+.sheet h2{font:normal 2.15rem/1.05 var(--display);margin:.5rem 0}
+.choices{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.sheet svg{width:100%;height:4rem;background:linear-gradient(0deg,#dce4d5 1px,transparent 1px);background-size:100% 50%}
+footer{padding:.85rem 0;border-top:1px solid var(--edge);color:#566657}footer span{margin:0 .6rem}
+@media(max-width:650px){main{padding-top:1rem}.headline{align-items:start;flex-direction:column;gap:.4rem}.board,.workarea{grid-template-columns:1fr}.drawing svg{max-height:9rem}.workarea{gap:.65rem}nav{display:grid;grid-template-columns:1fr 1fr}nav .folio{grid-column:1/-1}.sheet{border-left:0;padding:.25rem}.mast{gap:.55rem;font-size:.67rem}.meters dl>div{padding:.4rem 0}}

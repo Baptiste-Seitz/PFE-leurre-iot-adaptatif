@@ -22,8 +22,8 @@ st.set_page_config(page_title="Salle de conduite · Chaudière B–01", layout="
                    menu_items={"Get help": None, "Report a Bug": None,
                                "About": "Console locale d’observation du banc chaudière."})
 clock = components.declare_component("journal_clock", path=str(HERE / "clock"))
-FOLLOW = "Veille automatique"
-HISTORY = "Historique / rejeu"
+FOLLOW = "Suivre la dernière séance"
+HISTORY = "Revoir une séance"
 PAGE = 12
 
 
@@ -179,10 +179,9 @@ def export(s: Snapshot, path: str) -> None:
 def main() -> None:
     markup("<style>" + stylesheet() + "</style>")
     markup(views.MAST)
-    mode_col, focus_col = st.columns([1, 1])
-    mode = mode_col.radio("Mode de consultation", (FOLLOW, HISTORY), horizontal=True, key="read_mode",
-                          help="La veille suit la dernière exécution commencée. "
-                               "L’origine, MQTT local ou rejeu hors réseau, est indiquée séparément.")
+    st.markdown("**Pour participer :** [ouvrir le pupitre visiteur](http://127.0.0.1:8502). "
+                "Cet écran-ci observe les séances ; il ne pilote pas la chaudière.")
+    mode = st.radio("Quelle séance observer ?", (FOLLOW, HISTORY), horizontal=True, key="read_mode")
     following = mode == FOLLOW
     path = db_path()
     frozen = False
@@ -204,8 +203,10 @@ def main() -> None:
             st.caption(f"Veille automatique : nouvelle lecture toutes les {views.WATCH_SECONDS} s quand l’onglet est visible.")
         st.button("Relire le journal", key="retry")
         return
-    focus = session_focus(s, focus_col)
+    with st.expander("Choisir une autre session de cette séance"):
+        focus = session_focus(s, st)
     markup(views.run_band(s, following))
+    markup(views.visit_story(s, focus))
     if following:
         st.caption(f"Veille : lecture toutes les {views.WATCH_SECONDS} s du dernier journal commencé. "
                    "Cette cadence de consultation n’est ni une cadence MQTT ni une mesure de latence.")
@@ -213,7 +214,8 @@ def main() -> None:
         st.info("Fenêtre partielle : des lignes antérieures ont été écartées par la limite de lecture. "
                 "Pour les examiner, remonter le curseur dans Historique / rejeu.")
     process(s, focus)
-    decisions(s, focus)
+    with st.expander("Pourquoi la bascule ? Voir les indices et la chronologie"):
+        decisions(s, focus)
     export(s, path)
 
 

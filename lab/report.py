@@ -18,7 +18,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Iterator, Sequence
 
-from lab.contract import CONTROL
+from lab.contract import ARCHIVES, BAIT, CATALOG, CHECK, CONTROL, SHEETS, TELEMETRY
 
 DEFAULT_DB = "data/lab.sqlite3"
 RUN_LIMIT = 40
@@ -26,7 +26,7 @@ EVENT_LIMIT = 256
 SAMPLE_LIMIT = 320  # Par zone : un clone très bavard ne masque pas la référence.
 ZONES = ("real", "clone")
 ZONES_FR = {"real": "Référence simulée", "clone": "Clone"}
-MODES = {"live": "Direct MQTT local", "replay": "Rejeu hors réseau"}
+MODES = {"live": "Direct MQTT local", "interactive": "Visite libre du pupitre · MQTT", "replay": "Rejeu hors réseau"}
 PROFILES = {
     "normal": "Usage normal",
     "recon": "Reconnaissance",
@@ -285,6 +285,29 @@ def p95(values: Sequence[float]) -> float | None:
     return values[(95 * len(values) + 99) // 100 - 1] if values else None
 
 
+def activity(e: Event) -> str:
+    if e.action == "subscribe":
+        return {TELEMETRY: "Lire les instruments", CATALOG: "Ouvrir l’inventaire",
+                ARCHIVES: "Consulter le classeur de maintenance", BAIT: "Lire le bon OT-214",
+                CONTROL: "Ouvrir la console de conduite",
+                **{t: "Lire la fiche " + tag for tag, t in SHEETS.items()}}.get(e.topic, "Consulter un sujet")
+    if e.action == "publish" and e.topic == CONTROL:
+        return "Demander une manœuvre"
+    if e.action == "publish" and e.topic == CHECK:
+        return "Pointer le bon OT-214"
+    return label(ACTIONS, e.action)
+
+
+def after_switch(events: Sequence[Event]) -> tuple[Event | None, tuple[Event, ...]]:
+    """The triggering request is evidence of a switch, not a later visitor choice."""
+    first = min((e for e in events if e.switched == 1), key=lambda e: e.id, default=None)
+    if first is None:
+        return None, ()
+    later = sorted((e for e in events if e.session == first.session and e.id > first.id
+                    and e.route == "clone" and e.action in ("subscribe", "publish")), key=lambda e: e.id)
+    return first, tuple(later)
+
+
 def _advice(s: Snapshot) -> list[str]:
     effects = {e.effect: e.id for e in s.events if e.effect}
     advice = []
@@ -371,6 +394,17 @@ def render_report(s: Snapshot) -> str:
     if r.mode == "replay":
         lines.append("- Source hors réseau : les durées consignées ne constituent pas "
                      "un essai de performance MQTT en direct.")
+    if r.mode == "interactive":
+        lines += ["", "### Parcours du pupitre", ""]
+        switch, later = after_switch(ev)
+        if switch is None:
+            lines.append("Aucune bascule visible dans cette fenêtre ; pas de parcours après bascule mesurable.")
+        else:
+            lines.append(f"- Action déclenchante : #{switch.id} — {activity(switch)}.")
+            lines.append(f"- Actions distinctes dans le journal **après** cette bascule : {len(later)}. "
+                         "Le déclencheur, les mesures automatiques et la déconnexion sont exclus.")
+            lines.extend(f"  - #{e.id} · {utc(e.ts)} · {activity(e)}." for e in later)
+        lines.append("La durée de connexion et les clics ne prouvent pas que la personne a cru au leurre.")
     effect_counts = Counter(e.effect for e in ev if e.effect)
     if effect_counts:
         lines += ["", "| Code journalisé | Lecture de l’effet | Occurrences |", "| --- | --- | ---: |"]

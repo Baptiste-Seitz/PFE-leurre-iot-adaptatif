@@ -45,3 +45,11 @@ COPY dashboard ./dashboard
 COPY .streamlit/config.toml ./.streamlit/config.toml
 USER 10001:10001
 CMD ["streamlit","run","dashboard/app.py","--server.address=0.0.0.0","--server.port=8501","--server.headless=true","--browser.gatherUsageStats=false","--server.fileWatcherType=none"]
+
+FROM mqtt-deps AS desk
+COPY requirements-workshop.txt .
+RUN pip install --no-cache-dir -r requirements-workshop.txt
+COPY lab/__init__.py lab/contract.py ./lab/
+COPY workshop ./workshop
+USER 10001:10001
+CMD ["python","-m","workshop.server"]

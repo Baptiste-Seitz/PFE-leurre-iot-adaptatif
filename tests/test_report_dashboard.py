@@ -70,14 +70,14 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("&lt;session&gt;", self.text())
         self.assertNotIn("<img src=x", self.text())
         self.assertIn("Pas de courbe", self.text())
-        self.app.radio(key="read_mode").set_value("Historique / rejeu").run()
+        self.app.radio(key="read_mode").set_value("Revoir une séance").run()
         self.assertFalse(self.app.get("component_instance"))
         self.assertFalse(self.app.exception)
 
     def test_historical_cursor_filters_curves_evidence_and_export_together(self):
         self.seed()
         self.app.run()
-        self.app.radio(key="read_mode").set_value("Historique / rejeu").run()
+        self.app.radio(key="read_mode").set_value("Revoir une séance").run()
         select = self.app.selectbox(key="run_select")
         select.select(next(opt for opt in select.options if opt.endswith("archive"))).run()
         self.assertFalse(self.app.exception)
@@ -112,7 +112,7 @@ class DashboardTests(unittest.TestCase):
     def test_selected_archive_stays_pinned_when_a_new_run_is_recorded(self):
         writer = self.seed()
         self.app.run()
-        self.app.radio(key="read_mode").set_value("Historique / rejeu").run()
+        self.app.radio(key="read_mode").set_value("Revoir une séance").run()
         choose = self.app.selectbox(key="run_select")
         choose.select(next(opt for opt in choose.options if opt.endswith("archive"))).run()
         writer.execute("INSERT INTO runs VALUES ('Nouveau', 'live', 600, NULL)")
