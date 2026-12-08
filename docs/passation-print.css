@@ -1,0 +1,25 @@
+@page { size: A4; margin: 18mm 18mm 20mm; }
+* { box-sizing: border-box; }
+body { margin: 0; color: #20362f; font: 10.4pt/1.40 "Trebuchet MS", "DejaVu Sans", sans-serif; }
+body::before { content: "ATELIER THERMIQUE   /   B-01"; display: block; margin: 0 0 4mm;
+  color: #0c6859; font: bold 8pt Consolas, monospace; letter-spacing: .14em; }
+h1, h2 { color: #193c34; font-family: Georgia, "DejaVu Serif", serif; font-weight: normal;
+  line-height: 1.13; break-after: avoid; }
+h1 { font-size: 23pt; margin: 0 0 3mm; }
+h2 { break-before: page; font-size: 21pt; margin: 0 0 5mm; padding: 2mm 0 3mm;
+  border-top: 2pt solid #177564; border-bottom: .6pt solid #a8b9ae; }
+h2:first-of-type { break-before: auto; margin-top: 4mm; }
+p { margin: 0 0 2.8mm; orphans: 2; widows: 2; }
+a { color: #0c6059; text-decoration-color: #86a69d; }
+table { width: 100%; border-collapse: collapse; margin: 3mm 0 4mm; font-size: 9.3pt; line-height: 1.32; }
+th, td { text-align: left; padding: 1.8mm 2mm; vertical-align: top; border-bottom: .55pt solid #b7c8be; }
+th { background: #e2ede7; color: #174d40; }
+tr { break-inside: avoid; }
+table p { margin: 0; }
+ol, ul { padding-left: 6mm; margin: 0 0 3mm; }
+li { margin: 1.5mm 0; }
+li::marker { color: #0c6859; font-weight: bold; }
+code { font: 9pt Consolas, "DejaVu Sans Mono", monospace; color: #344f46; overflow-wrap: anywhere; }
+pre { background: #eef2ed; border-left: 2pt solid #368572; padding: 2.5mm 3mm; margin: 2mm 0 4mm;
+  white-space: pre-wrap; break-inside: avoid; }
+pre code { font-size: 8.45pt; }

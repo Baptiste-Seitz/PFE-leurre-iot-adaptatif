@@ -6,6 +6,8 @@ voie d'écriture vers la référence ? Le critère de succès combine utilité d
 la détection, continuité pour le client et isolation du procédé.
 
 ```text
+ Pupitre visiteur :8502 ─ WebSocket ─ workshop ─ MQTT ─┐
+                                                     ↓
  Historien et visiteur ── MQTT localhost:1883 ──> Passerelle Python
                                                   │
                       observations du préfixe ────┤──> règles + XGBoost
@@ -21,7 +23,8 @@ la détection, continuité pour le client et isolation du procédé.
 ## Parcours d'une observation
 
 1. La passerelle **termine** la connexion MQTT du client. Elle conserve ses
-   abonnements et journalise l'action avant tout effet. Elle ne relaie pas de
+   abonnements, fait traiter l'action par la session, puis enregistre
+   l'observation et l'effet demandé. Elle ne relaie pas de
    paquets arbitraires entre les réseaux.
 2. Le cerveau analyse le préfixe de la session, sans identifiant de scénario
    ni action future. Une lecture large isolée ne suffit pas. Le modèle peut
@@ -70,8 +73,9 @@ Un abonnement peut demander un QoS plus élevé, mais seul le niveau 0 est accor
   d'émission de trafic vers des équipements tiers.
 - Limites : brokers anonymes **à l'intérieur** de réseaux de laboratoire ;
   confiance dans l'hôte Docker et la passerelle ; un seul clone mutable par
-  scène, pas un jumeau privé par visiteur. La bascule HTTP par session n'est
-  pas revendiquée. Aucune garantie d'indétectabilité.
+  scène, pas un jumeau privé par visiteur. Le pupitre libre garde son WebSocket
+  et sa session MQTT : on change sa **source de mesures**, pas la destination
+  d'un site HTTP arbitraire. Aucune garantie d'indétectabilité.
 
 ## Modèle de procédé et Chronos
 
